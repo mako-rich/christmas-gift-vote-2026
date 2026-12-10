@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>2026 聖誕交換禮物投票</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    </style>
+    <style>
+      :root {
+        --bg: #fdf3ec;
+        --bg-deep: #f7e3d3;
+        --card: #ffffff;
+        --ink: #33231c;
+        --ink-soft: #7a5f52;
+        --pine: #1e5c46;
+        --pine-deep: #14402f;
+        --berry: #c22730;
+        --berry-deep: #9c1d26;
+        --gold: #d99a26;
+        --gold-soft: #f6dfae;
+        --line: #ecd9c8;
+        --btn-idle: #fff7f0;
+        --btn-idle-line: #e3c9b2;
+        --shadow: 0 10px 30px rgba(120, 52, 20, .14);
+        color-scheme: light;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #171d1a;
+          --bg-deep: #10140f;
+          --card: #232b26;
+          --ink: #f3e9dd;
+          --ink-soft: #b9a794;
+          --pine: #3f9c74;
+          --pine-deep: #2c7a58;
+          --berry: #e0484f;
+          --berry-deep: #c22730;
+          --gold: #e8b34b;
+          --gold-soft: #4a3a1c;
+          --line: #3a453e;
+          --btn-idle: #2b332e;
+          --btn-idle-line: #46524a;
+          --shadow: 0 10px 30px rgba(0, 0, 0, .45);
+          color-scheme: dark;
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+        background:
+          radial-gradient(120% 60% at 50% -10%, var(--bg-deep), transparent 70%),
+          var(--bg);
+        color: var(--ink);
+        min-height: 100dvh;
+      }
+      .wrap { max-width: 560px; margin: 0 auto; padding: 20px 18px 40px; }
+
+      /* ── header ─────────────────────────── */
+      .masthead { text-align: center; padding: 10px 0 4px; }
+      .masthead .tree { font-size: 2rem; line-height: 1; }
+      .masthead h1 { font-size: 1.55rem; font-weight: 900; margin: 8px 0 6px; letter-spacing: .02em; }
+      .masthead .meta { font-size: .92rem; color: var(--ink-soft); line-height: 1.6; margin: 0; }
+      .masthead .meta b { color: var(--berry); font-weight: 700; }
+
+      /* ── progress ───────────────────────── */
+      .progress-zone { margin: 22px 0 6px; }
+      .progress-label { display: flex; justify-content: space-between; font-size: .9rem; font-weight: 700; color: var(--ink-soft); margin-bottom: 8px; }
+      .progress-label .who { color: var(--pine); }
+      .bar { height: 12px; border-radius: 999px; background: var(--btn-idle); border: 1.5px solid var(--btn-idle-line); overflow: hidden; }
+      .bar > div { height: 100%; width: 0%; border-radius: 999px;
+        background: repeating-linear-gradient(45deg, var(--berry) 0 14px, #fff 14px 20px, var(--pine) 20px 34px, #fff 34px 40px);
+        background-size: 200% 100%;
+        transition: width .35s ease; }
+      @media (prefers-color-scheme: dark) {
+        .bar > div { background: repeating-linear-gradient(45deg, var(--berry) 0 14px, var(--gold-soft) 14px 20px, var(--pine) 20px 34px, var(--gold-soft) 34px 40px); }
+      }
+
+      /* ── screens ────────────────────────── */
+      .screen { display: none; }
+      .screen.active { display: block; animation: pop .25s ease; }
+      @keyframes pop { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+      @media (prefers-reduced-motion: reduce) { .screen.active { animation: none; } .bar > div { transition: none; } }
+
+      .card {
+        background: var(--card); border: 1.5px solid var(--line); border-radius: 22px;
+        box-shadow: var(--shadow); padding: 24px 20px 22px; margin-top: 14px;
+      }
+      .card h2 { font-size: 1.3rem; font-weight: 900; margin: 0 0 6px; text-align: center; }
+      .card .hint { text-align: center; color: var(--ink-soft); font-size: .95rem; margin: 0 0 18px; line-height: 1.6; }
+
+      /* ── name picker ────────────────────── */
+      .names { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      .name-btn {
+        font: inherit; font-size: 1.25rem; font-weight: 700; cursor: pointer;
+        padding: 18px 8px; border-radius: 16px; min-height: 64px;
+        background: var(--btn-idle); color: var(--ink); border: 2px solid var(--btn-idle-line);
+        transition: transform .08s ease, border-color .15s ease, background .15s ease;
+      }
+      .name-btn:active { transform: scale(.96); }
+      .name-btn:hover { border-color: var(--gold); }
+
+      /* ── gift screen ────────────────────── */
+      .gift-title { text-align: center; margin: 4px 0 2px; }
+      .gift-title .gift-emoji { font-size: 2.6rem; line-height: 1.1; display: block; }
+      .gift-title h2 { font-size: 1.5rem; font-weight: 900; margin: 6px 0 0; }
+      .gift-title h2 .name { color: var(--berry); }
+
+      .score-block { margin-top: 22px; }
+      .score-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px; }
+      .score-head .label { font-size: 1.2rem; font-weight: 900; }
+      .score-head .label .tag { font-size: .8rem; font-weight: 700; color: #fff; background: var(--pine); border-radius: 999px; padding: 3px 10px; margin-left: 8px; vertical-align: 3px; }
+      .score-head .label .tag.funny { background: var(--berry); }
+      .score-head .ends { font-size: .8rem; color: var(--ink-soft); }
+      .score-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+      .score-btn {
+        font: inherit; cursor: pointer; border-radius: 16px; min-height: 68px;
+        font-size: 1.6rem; font-weight: 900; line-height: 1;
+        background: var(--btn-idle); color: var(--ink); border: 2.5px solid var(--btn-idle-line);
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+        transition: transform .08s ease, background .15s ease, border-color .15s ease, color .15s ease;
+      }
+      .score-btn small { font-size: .68rem; font-weight: 700; letter-spacing: .02em; }
+      .score-btn:active { transform: scale(.93); }
+      .score-btn.picked-u { background: var(--pine); border-color: var(--pine-deep); color: #fff; }
+      .score-btn.picked-f { background: var(--berry); border-color: var(--berry-deep); color: #fff; }
+
+      .gift-actions { margin-top: 26px; display: flex; flex-direction: column; gap: 12px; }
+      .btn-next {
+        font: inherit; font-size: 1.2rem; font-weight: 900; cursor: pointer;
+        border: none; border-radius: 16px; padding: 18px; min-height: 62px; width: 100%;
+        background: var(--pine); color: #fff; box-shadow: 0 6px 18px rgba(30, 92, 70, .35);
+        transition: opacity .15s ease, transform .08s ease;
+      }
+      .btn-next:active { transform: scale(.98); }
+      .btn-next:disabled { opacity: .35; box-shadow: none; cursor: not-allowed; }
+      .btn-skip {
+        font: inherit; font-size: 1rem; font-weight: 700; cursor: pointer;
+        border-radius: 16px; padding: 14px; min-height: 52px; width: 100%;
+        background: transparent; color: var(--ink-soft); border: 2px dashed var(--btn-idle-line);
+      }
+      .btn-skip:active { transform: scale(.98); }
+      .btn-back {
+        font: inherit; font-size: .95rem; font-weight: 700; cursor: pointer;
+        background: none; border: none; color: var(--ink-soft); padding: 10px; min-height: 44px;
+      }
+
+      /* ── review ─────────────────────────── */
+      .review-list { list-style: none; margin: 0; padding: 0; }
+      .review-list li {
+        display: flex; align-items: center; gap: 10px;
+        padding: 13px 4px; border-bottom: 1px solid var(--line);
+      }
+      .review-list li:last-child { border-bottom: none; }
+      .review-list .r-name { font-weight: 900; font-size: 1.05rem; min-width: 3.2em; }
+      .review-list .r-scores { flex: 1; font-size: .95rem; color: var(--ink-soft); line-height: 1.5; }
+      .review-list .r-scores b { color: var(--ink); font-size: 1.05rem; }
+      .review-list .r-scores .u b { color: var(--pine); }
+      .review-list .r-scores .f b { color: var(--berry); }
+      .review-list .r-skip { flex: 1; font-size: .95rem; color: var(--gold); font-weight: 700; }
+      .btn-edit {
+        font: inherit; font-size: .9rem; font-weight: 700; cursor: pointer; flex-shrink: 0;
+        border: 1.5px solid var(--btn-idle-line); background: var(--btn-idle); color: var(--ink);
+        border-radius: 999px; padding: 8px 16px; min-height: 40px;
+      }
+      .btn-submit {
+        font: inherit; font-size: 1.25rem; font-weight: 900; cursor: pointer; margin-top: 20px;
+        border: none; border-radius: 16px; padding: 18px; min-height: 64px; width: 100%;
+        background: var(--berry); color: #fff; box-shadow: 0 6px 18px rgba(194, 39, 48, .35);
+      }
+      .btn-submit:active { transform: scale(.98); }
+      .btn-submit:disabled { opacity: .5; cursor: wait; }
+
+      .error-box {
+        display: none; margin-top: 16px; border-radius: 14px; padding: 16px;
+        background: #fdecec; border: 1.5px solid #f0b4b4; color: #7c1a1a;
+        font-size: .98rem; line-height: 1.6; text-align: center;
+      }
+      @media (prefers-color-scheme: dark) {
+        .error-box { background: #3d1d1f; border-color: #7c3a3e; color: #ffc9c9; }
+      }
+      .error-box.show { display: block; }
+      .error-box .btn-retry {
+        font: inherit; font-weight: 900; cursor: pointer; margin-top: 10px;
+        border: none; border-radius: 12px; padding: 12px 28px; min-height: 48px;
+        background: var(--berry); color: #fff; font-size: 1.05rem;
+      }
+
+      /* ── done ───────────────────────────── */
+      .done { text-align: center; padding: 30px 10px 10px; }
+      .done .big { font-size: 4rem; line-height: 1.1; }
+      .done h2 { font-size: 1.7rem; font-weight: 900; margin: 14px 0 8px; }
+      .done p { color: var(--ink-soft); font-size: 1.05rem; line-height: 1.7; margin: 0; }
+      .done .see-you { font-size: 1.3rem; font-weight: 900; color: var(--berry); margin-top: 14px; }
+
+      .footnote { text-align: center; color: var(--ink-soft); font-size: .82rem; margin-top: 26px; line-height: 1.6; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="masthead">
+        <div class="tree" aria-hidden="true">🎄</div>
+        <h1>2026 聖誕交換禮物投票</h1>
+        <p class="meta">2026/12/20（日）視訊交換 ・ 預算 <b>NT$1,000</b> ・ 主題：不實用的搞笑小物</p>
+      </header>
+
+      <div class="progress-zone" id="progressZone" hidden>
+        <div class="progress-label">
+          <span class="who" id="progressWho"></span>
+          <span id="progressText"></span>
+        </div>
+        <div class="bar"><div id="progressBar"></div></div>
+      </div>
+
+      <!-- 1. 選自己是誰 -->
+      <section class="screen active" id="screenWho">
+        <div class="card">
+          <h2>你是哪一位？</h2>
+          <p class="hint">點自己的名字開始投票。<br />投票是匿名的，不會顯示你給了誰幾分。</p>
+          <div class="names" id="nameGrid"></div>
+        </div>
+      </section>
+
+      <!-- 2. 逐份評分 -->
+      <section class="screen" id="screenGift">
+        <div class="card">
+          <div class="gift-title">
+            <span class="gift-emoji" aria-hidden="true">🎁</span>
+            <h2>「<span class="name" id="giftName"></span>」收到的禮物</h2>
+          </div>
+
+          <div class="score-block">
+            <div class="score-head">
+              <span class="label">實用度<span class="tag">越實用越高</span></span>
+              <span class="ends">1 完全沒用 ・ 5 超實用</span>
+            </div>
+            <div class="score-row" id="rowUseful"></div>
+          </div>
+
+          <div class="score-block">
+            <div class="score-head">
+              <span class="label">搞笑度<span class="tag funny">越好笑越高</span></span>
+              <span class="ends">1 完全不好笑 ・ 5 笑到不行</span>
+            </div>
+            <div class="score-row" id="rowFunny"></div>
+          </div>
+
+          <div class="gift-actions">
+            <button type="button" class="btn-next" id="btnNext" disabled>下一份 →</button>
+            <button type="button" class="btn-skip" id="btnSkip">🙋 這份是我送的，跳過不評</button>
+            <button type="button" class="btn-back" id="btnBack">← 回上一份</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. 確認 -->
+      <section class="screen" id="screenReview">
+        <div class="card">
+          <h2>確認你的票</h2>
+          <p class="hint">檢查一下，沒問題就按最下面送出。<br />想改哪一份，點右邊的「修改」。</p>
+          <ul class="review-list" id="reviewList"></ul>
+          <div class="error-box" id="errorBox">
+            <div>⚠️ 送出失敗，可能是網路不穩，票還沒有送出去。</div>
+            <button type="button" class="btn-retry" id="btnRetry">再試一次</button>
+          </div>
+          <button type="button" class="btn-submit" id="btnSubmit">送出投票 🎅</button>
+        </div>
+      </section>
+
+      <!-- 4. 完成 -->
+      <section class="screen" id="screenDone">
+        <div class="card">
+          <div class="done">
+            <div class="big" aria-hidden="true">🎉</div>
+            <h2>投票完成，謝謝！</h2>
+            <p>你的票已經送出去了。<br />開票時間到，主持人會從煞氣指數最低的開始公布 😈</p>
+            <p class="see-you">12/20 見！</p>
+          </div>
+        </div>
+      </section>
+
+      <p class="footnote">煞氣指數 = 實用度 − 搞笑度，最高分的兩位將當選明年度煞氣福委。</p>
+    </div>
+
+    <script>
+      var PEOPLE = ["真真", "ZO", "一心", "區區", "旭雅", "正寧", "沈", "玉米", "詩涵", "辜"];
+      var ENTRIES = {
+        "真真": { u: "entry.369608052",  f: "entry.1496013812" },
+        "ZO":   { u: "entry.1433005196", f: "entry.1877243621" },
+        "一心": { u: "entry.1463624390", f: "entry.645629110" },
+        "區區": { u: "entry.330893021",  f: "entry.931050840" },
+        "旭雅": { u: "entry.410477143",  f: "entry.1851236472" },
+        "正寧": { u: "entry.82376947",   f: "entry.906940229" },
+        "沈":   { u: "entry.1286249790", f: "entry.2143215695" },
+        "玉米": { u: "entry.417709124",  f: "entry.56805259" },
+        "詩涵": { u: "entry.1411953252", f: "entry.94424179" },
+        "辜":   { u: "entry.1834375997", f: "entry.1248593994" }
+      };
+      var FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSfffYD70HEq9cmQhwN0wdGHacPXw5qj1B97wJhYOTy4CxmstQ/formResponse";
+      var SCORE_WORDS = { 1: "1", 2: "2", 3: "3", 4: "4", 5: "5" };
+
+      var voter = null;
+      var idx = 0;
+      var scores = PEOPLE.map(function () { return { u: null, f: null, skip: false }; });
+
+      var $ = function (id) { return document.getElementById(id); };
+      var screens = { who: $("screenWho"), gift: $("screenGift"), review: $("screenReview"), done: $("screenDone") };
+
+      function show(name) {
+        Object.keys(screens).forEach(function (k) { screens[k].classList.toggle("active", k === name); });
+        window.scrollTo(0, 0);
+      }
+
+      function setProgress(done, total, label) {
+        $("progressZone").hidden = false;
+        $("progressWho").textContent = voter ? "投票人：" + voter : "";
+        $("progressText").textContent = label;
+        $("progressBar").style.width = (total ? Math.round(done / total * 100) : 0) + "%";
+      }
+
+      /* ── 名字按鈕 ── */
+      var nameGrid = $("nameGrid");
+      PEOPLE.forEach(function (name) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "name-btn";
+        b.textContent = name;
+        b.addEventListener("click", function () {
+          voter = name;
+          idx = 0;
+          renderGift();
+          show("gift");
+        });
+        nameGrid.appendChild(b);
+      });
+
+      /* ── 分數按鈕 ── */
+      function buildRow(rowEl, kind) {
+        for (var n = 1; n <= 5; n++) {
+          (function (n) {
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "score-btn";
+            b.setAttribute("data-n", n);
+            b.innerHTML = SCORE_WORDS[n] + "<small>" + (kind === "u"
+              ? ["", "沒用", "微妙", "普通", "實用", "超實用"][n]
+              : ["", "不笑", "還好", "好笑", "大笑", "笑翻"][n]) + "</small>";
+            b.addEventListener("click", function () {
+              scores[idx].skip = false;
+              scores[idx][kind] = n;
+              paintRow(kind);
+              paintNext();
+            });
+            rowEl.appendChild(b);
+          })(n);
+        }
+      }
+      buildRow($("rowUseful"), "u");
+      buildRow($("rowFunny"), "f");
+
+      function paintRow(kind) {
+        var row = kind === "u" ? $("rowUseful") : $("rowFunny");
+        var picked = scores[idx][kind];
+        Array.prototype.forEach.call(row.children, function (b) {
+          var on = Number(b.getAttribute("data-n")) === picked;
+          b.classList.toggle(kind === "u" ? "picked-u" : "picked-f", on);
+        });
+      }
+
+      function paintNext() {
+        var s = scores[idx];
+        var ready = s.u !== null && s.f !== null;
+        $("btnNext").disabled = !ready;
+        $("btnNext").textContent = idx === PEOPLE.length - 1 ? "看確認頁 →" : "下一份 →";
+      }
+
+      function renderGift() {
+        $("giftName").textContent = PEOPLE[idx];
+        paintRow("u");
+        paintRow("f");
+        paintNext();
+        $("btnBack").style.visibility = idx === 0 ? "hidden" : "visible";
+        setProgress(idx, PEOPLE.length, "第 " + (idx + 1) + " 份 / 共 " + PEOPLE.length + " 份");
+      }
+
+      $("btnNext").addEventListener("click", function () {
+        if (idx < PEOPLE.length - 1) { idx++; renderGift(); }
+        else { renderReview(); show("review"); }
+      });
+
+      $("btnSkip").addEventListener("click", function () {
+        scores[idx] = { u: null, f: null, skip: true };
+        if (idx < PEOPLE.length - 1) { idx++; renderGift(); }
+        else { renderReview(); show("review"); }
+      });
+
+      $("btnBack").addEventListener("click", function () {
+        if (idx > 0) { idx--; renderGift(); }
+      });
+
+      /* ── 確認頁 ── */
+      function renderReview() {
+        setProgress(PEOPLE.length, PEOPLE.length, "全部評完，確認中");
+        var ul = $("reviewList");
+        ul.innerHTML = "";
+        PEOPLE.forEach(function (name, i) {
+          var s = scores[i];
+          var li = document.createElement("li");
+          var html = '<span class="r-name">' + name + "</span>";
+          if (s.skip) {
+            html += '<span class="r-skip">🙋 我送的，跳過不評</span>';
+          } else {
+            html += '<span class="r-scores"><span class="u">實用度 <b>' + s.u + '</b></span> ・ <span class="f">搞笑度 <b>' + s.f + "</b></span></span>";
+          }
+          li.innerHTML = html;
+          var edit = document.createElement("button");
+          edit.type = "button";
+          edit.className = "btn-edit";
+          edit.textContent = "修改";
+          edit.addEventListener("click", function () { idx = i; renderGift(); show("gift"); });
+          li.appendChild(edit);
+          ul.appendChild(li);
+        });
+      }
+
+      /* ── 送出 ── */
+      var sending = false;
+      function submitVote() {
+        if (sending) return;
+        sending = true;
+        var btn = $("btnSubmit");
+        btn.disabled = true;
+        btn.textContent = "送出中…";
+        $("errorBox").classList.remove("show");
+
+        var params = new URLSearchParams();
+        params.append("fvv", "1");
+        params.append("pageHistory", "0");
+        params.append("fbzx", "3891473940758141210");
+        params.append("submit", "Submit");
+        params.append("entry.1102191120", voter);
+        PEOPLE.forEach(function (name, i) {
+          var s = scores[i];
+          if (s.skip) return;
+          params.append(ENTRIES[name].u, String(s.u));
+          params.append(ENTRIES[name].f, String(s.f));
+        });
+
+        var ctrl = ("AbortController" in window) ? new AbortController() : null;
+        var timer = null;
+        if (ctrl) timer = setTimeout(function () { ctrl.abort(); }, 20000);
+
+        fetch(FORM_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: params.toString(),
+          signal: ctrl ? ctrl.signal : undefined
+        }).then(function () {
+          if (timer) clearTimeout(timer);
+          sending = false;
+          setProgress(PEOPLE.length, PEOPLE.length, "完成！");
+          show("done");
+        }).catch(function () {
+          if (timer) clearTimeout(timer);
+          sending = false;
+          btn.disabled = false;
+          btn.textContent = "送出投票 🎅";
+          $("errorBox").classList.add("show");
+          $("errorBox").scrollIntoView({ behavior: "smooth", block: "center" });
+        });
+      }
+
+      $("btnSubmit").addEventListener("click", submitVote);
+      $("btnRetry").addEventListener("click", submitVote);
+    </script>
+  </body>
+</html>
