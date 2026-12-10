@@ -240,7 +240,7 @@
         <div class="card">
           <div class="gift-title">
             <span class="gift-emoji" aria-hidden="true">🎁</span>
-            <h2>「<span class="name" id="giftName"></span>」收到的禮物</h2>
+            <h2><span class="name" id="giftName"></span>送的禮物</h2>
           </div>
           <div class="gift-photo" id="giftPhoto"></div>
 
@@ -312,7 +312,7 @@
         "辜":   { u: "entry.1834375997", f: "entry.1248593994" }
       };
       var FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSfffYD70HEq9cmQhwN0wdGHacPXw5qj1B97wJhYOTy4CxmstQ/formResponse";
-      /* 禮物照片：收到照片後填入每位收禮人的照片連結，格式 https://drive.google.com/thumbnail?id=檔案ID&sz=w800 */
+      /* 禮物照片：收到照片後填入每位送禮人的照片連結，格式 https://drive.google.com/thumbnail?id=檔案ID&sz=w800 */
       var PHOTOS = {};
       var SCORE_WORDS = { 1: "1", 2: "2", 3: "3", 4: "4", 5: "5" };
 
@@ -399,7 +399,7 @@
           photo.innerHTML = "";
           var img = document.createElement("img");
           img.src = url;
-          img.alt = PEOPLE[idx] + "收到的禮物";
+          img.alt = PEOPLE[idx] + "送的禮物";
           photo.appendChild(img);
         } else {
           photo.innerHTML = '<div class="no-photo">📷 照片尚未上傳</div>';
@@ -434,7 +434,7 @@
         PEOPLE.forEach(function (name, i) {
           var s = scores[i];
           var li = document.createElement("li");
-          var html = '<span class="r-name">' + name + "</span>";
+          var html = '<span class="r-name">' + name + "送的禮物</span>";
           if (PHOTOS[name]) {
             html = '<img class="r-thumb" src="' + PHOTOS[name] + '" alt="">' + html;
           }
