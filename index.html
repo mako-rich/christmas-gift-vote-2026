@@ -334,7 +334,7 @@
       <section class="screen active" id="screenWho">
         <div class="card">
           <h2>你是哪一位？</h2>
-          <p class="hint">點自己的名字開始投票。<br />投票是匿名的，不會顯示你給了誰幾分。</p>
+          <p class="hint">點自己的名字開始投票，你送的那份會自動跳過。<br />投票是匿名的，不會顯示你給了誰幾分。</p>
           <div class="names" id="nameGrid"></div>
         </div>
       </section>
@@ -366,7 +366,6 @@
 
           <div class="gift-actions">
             <button type="button" class="btn-next" id="btnNext" disabled>下一份 →</button>
-            <button type="button" class="btn-skip" id="btnSkip">🙋 這份是我送的，跳過不評</button>
             <button type="button" class="btn-back" id="btnBack">← 回上一份</button>
           </div>
         </div>
@@ -421,7 +420,9 @@
       var SCORE_WORDS = { 1: "1", 2: "2", 3: "3", 4: "4", 5: "5", 6: "6", 7: "7", 8: "8", 9: "9", 10: "10" };
 
       var voter = null;
-      var idx = 0;
+      var queue = [];   /* 要評的送禮人 index（排除投票人自己） */
+      var pos = 0;      /* 目前在 queue 的第幾份 */
+      var idx = 0;      /* 目前禮物的 PEOPLE index */
       var scores = PEOPLE.map(function () { return { u: null, f: null, skip: false }; });
 
       var $ = function (id) { return document.getElementById(id); };
@@ -448,7 +449,12 @@
         b.textContent = name;
         b.addEventListener("click", function () {
           voter = name;
-          idx = 0;
+          scores = PEOPLE.map(function (n) {
+            return n === voter ? { u: null, f: null, skip: true } : { u: null, f: null, skip: false };
+          });
+          queue = PEOPLE.map(function (n, i) { return i; }).filter(function (i) { return PEOPLE[i] !== voter; });
+          pos = 0;
+          idx = queue[0];
           renderGift();
           show("gift");
         });
@@ -492,7 +498,7 @@
         var s = scores[idx];
         var ready = s.u !== null && s.f !== null;
         $("btnNext").disabled = !ready;
-        $("btnNext").textContent = idx === PEOPLE.length - 1 ? "看確認頁 →" : "下一份 →";
+        $("btnNext").textContent = pos === queue.length - 1 ? "看確認頁 →" : "下一份 →";
       }
 
       function renderGift() {
@@ -511,28 +517,22 @@
         paintRow("u");
         paintRow("f");
         paintNext();
-        $("btnBack").style.visibility = idx === 0 ? "hidden" : "visible";
-        setProgress(idx, PEOPLE.length, "第 " + (idx + 1) + " 份 / 共 " + PEOPLE.length + " 份");
+        $("btnBack").style.visibility = pos === 0 ? "hidden" : "visible";
+        setProgress(pos, queue.length, "第 " + (pos + 1) + " 份 / 共 " + queue.length + " 份");
       }
 
       $("btnNext").addEventListener("click", function () {
-        if (idx < PEOPLE.length - 1) { idx++; renderGift(); }
-        else { renderReview(); show("review"); }
-      });
-
-      $("btnSkip").addEventListener("click", function () {
-        scores[idx] = { u: null, f: null, skip: true };
-        if (idx < PEOPLE.length - 1) { idx++; renderGift(); }
+        if (pos < queue.length - 1) { pos++; idx = queue[pos]; renderGift(); }
         else { renderReview(); show("review"); }
       });
 
       $("btnBack").addEventListener("click", function () {
-        if (idx > 0) { idx--; renderGift(); }
+        if (pos > 0) { pos--; idx = queue[pos]; renderGift(); }
       });
 
       /* ── 確認頁 ── */
       function renderReview() {
-        setProgress(PEOPLE.length, PEOPLE.length, "全部評完，確認中");
+        setProgress(queue.length, queue.length, "全部評完，確認中");
         var ul = $("reviewList");
         ul.innerHTML = "";
         PEOPLE.forEach(function (name, i) {
@@ -548,12 +548,14 @@
             html += '<span class="r-scores"><span class="u">實用度 <b>' + s.u + '</b></span> ・ <span class="f">搞笑度 <b>' + s.f + "</b></span></span>";
           }
           li.innerHTML = html;
-          var edit = document.createElement("button");
-          edit.type = "button";
-          edit.className = "btn-edit";
-          edit.textContent = "修改";
-          edit.addEventListener("click", function () { idx = i; renderGift(); show("gift"); });
-          li.appendChild(edit);
+          if (!s.skip) {
+            var edit = document.createElement("button");
+            edit.type = "button";
+            edit.className = "btn-edit";
+            edit.textContent = "修改";
+            edit.addEventListener("click", function () { pos = queue.indexOf(i); idx = i; renderGift(); show("gift"); });
+            li.appendChild(edit);
+          }
           ul.appendChild(li);
         });
       }
@@ -594,7 +596,7 @@
         }).then(function () {
           if (timer) clearTimeout(timer);
           sending = false;
-          setProgress(PEOPLE.length, PEOPLE.length, "完成！");
+          setProgress(queue.length, queue.length, "完成！");
           show("done");
         }).catch(function () {
           if (timer) clearTimeout(timer);
